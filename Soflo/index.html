@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#100926">
+
+  <title>Soflo Wheelie Life</title>
+
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <script>
+    // Detect phones, tablets and iPadOS devices.
+    function sofloIsMobile() {
+      var ua = navigator.userAgent || "";
+      var points = navigator.maxTouchPoints || 0;
+
+      return /Android|iPhone|iPad|iPod|Mobile|Mobi/i.test(ua) ||
+        (/Macintosh/i.test(ua) && points > 1);
+    }
+
+    (function () {
+      if (sofloIsMobile()) {
+        document.documentElement.classList.add("mobile");
+      }
+    })();
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      background: #100926;
+      color: #fff6e6;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+    }
+
+    /* Fill the entire browser viewport on desktop and mobile. */
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      overflow: hidden;
+      background: #100926;
+    }
+
+    #unity-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none;
+      background: #100926;
+      outline: none;
+      touch-action: none;
+    }
+
+    #unity-footer {
+      display: none;
+    }
+
+    #unity-fullscreen-button {
+      font: inherit;
+      color: #fff6e6;
+      background: #22144a;
+      border: 1px solid #46247c;
+      border-radius: 6px;
+      padding: 5px 14px;
+      cursor: pointer;
+    }
+
+    #unity-fullscreen-button:hover {
+      background: #46247c;
+    }
+
+    #unity-loading {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(80%, 320px);
+      text-align: center;
+      z-index: 2;
+    }
+
+    #unity-loading-title {
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+
+    #unity-progress {
+      height: 10px;
+      border-radius: 5px;
+      background: #22144a;
+      overflow: hidden;
+    }
+
+    #unity-progress-full {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff2e88, #28e6ff);
+      transition: width .15s;
+    }
+
+    #unity-loading-status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #ccbcff;
+    }
+
+    #unity-warning {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 90%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #unity-warning div {
+      padding: 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      background: #46247c;
+    }
+
+    #unity-warning .error {
+      background: #a32042;
+      color: white;
+    }
+
+    /* Mobile layout */
+
+    html.mobile,
+    html.mobile body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.mobile #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+    }
+
+    html.mobile #unity-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none;
+      touch-action: none;
+    }
+
+    html.mobile #unity-footer {
+      display: none;
+    }
+
+    /* Rotation screen */
+
+    #rotate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(
+        circle at 50% 35%,
+        #46247c 0%,
+        #22144a 45%,
+        #100926 100%
+      );
+    }
+
+    @media (orientation: portrait) {
+      html.mobile #rotate {
+        display: flex;
+      }
+    }
+
+    #rotate-phone {
+      width: 70px;
+      height: 120px;
+      border: 5px solid #fff6e6;
+      border-radius: 14px;
+      position: relative;
+      animation: turn 2.4s ease-in-out infinite;
+    }
+
+    #rotate-phone::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: #ff2e88;
+    }
+
+    @keyframes turn {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    #rotate h1 {
+      margin: 8px 0 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    #rotate p {
+      margin: 0;
+      max-width: 300px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #ccbcff;
+    }
+
+    #rotate-fullscreen {
+      display: none;
+      margin-top: 6px;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      color: #100926;
+      background: #28e6ff;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 26px;
+      cursor: pointer;
+    }
+
+    #rotate-fullscreen.available {
+      display: block;
+    }
+
+    html.ios #rotate-lock-tip {
+      display: block;
+    }
+
+    #rotate-lock-tip {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #rotate-phone {
+        animation: none;
+        transform: rotate(-90deg);
+      }
+    }
+
+    /* Error screen */
+
+    #unity-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #100926;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #unity-error-content {
+      max-width: 500px;
+    }
+
+    #unity-error h1 {
+      color: #ff2e88;
+      font-size: 26px;
+    }
+
+    #unity-error p {
+      color: #ccbcff;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    #unity-retry {
+      padding: 12px 25px;
+      border: 0;
+      border-radius: 999px;
+      background: #28e6ff;
+      color: #100926;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Unity game -->
+  <div id="unity-container">
+
+    <canvas
+      id="unity-canvas"
+      width="960"
+      height="600"
+      tabindex="0">
+    </canvas>
+
+    <!-- Loading screen -->
+    <div id="unity-loading">
+      <div id="unity-loading-title">Soflo Wheelie Life</div>
+
+      <div id="unity-progress">
+        <div id="unity-progress-full"></div>
+      </div>
+
+      <div id="unity-loading-status">Loading game...</div>
+    </div>
+
+    <!-- Unity warnings -->
+    <div id="unity-warning"></div>
+
+    <!-- Desktop footer -->
+    <div id="unity-footer">
+      <span>Soflo Wheelie Life</span>
+
+      <button
+        id="unity-fullscreen-button"
+        type="button">
+        Full screen
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Landscape rotation screen -->
+  <div id="rotate" role="dialog" aria-live="polite">
+
+    <div id="rotate-phone" aria-hidden="true"></div>
+
+    <h1>Turn your screen sideways</h1>
+
+    <p>The game plays in landscape.</p>
+
+    <p id="rotate-lock-tip">
+      If the screen doesn't turn, switch off Portrait Orientation Lock in Control Center.
+    </p>
+
+    <button id="rotate-fullscreen" type="button">
+      Play full screen
+    </button>
+
+  </div>
+
+  <!-- Unity loading error -->
+  <div id="unity-error">
+    <div id="unity-error-content">
+
+      <h1>Unable to load game</h1>
+
+      <p id="unity-error-message">
+        Something went wrong while loading Soflo Wheelie Life.
+      </p>
+
+      <button id="unity-retry" type="button">
+        Try again
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==========================================
+      // CONFIGURATION
+      // ==========================================
+
+      var buildUrl = "Build/";
+
+      var loaderUrl = buildUrl + "Web.loader.js";
+
+      var config = {
+        arguments: [],
+
+        dataUrl: buildUrl + "Web.data",
+
+        frameworkUrl: buildUrl + "Web1.framework.js",
+
+        codeUrl: buildUrl + "Web.wasm",
+
+        streamingAssetsUrl: "StreamingAssets",
+
+        companyName: "SoFlo",
+
+        productName: "Soflo Wheelie Life",
+
+        productVersion: "1.0",
+
+        matchWebGLToCanvasSize: true,
+
+        devicePixelRatio: Math.min(
+          window.devicePixelRatio || 1,
+          2
+        ),
+
+        showBanner: unityShowBanner
+      };
+
+      // ==========================================
+      // ELEMENTS
+      // ==========================================
+
+      var canvas = document.getElementById("unity-canvas");
+
+      // Give Unity keyboard input whenever the player clicks/taps the game.
+      canvas.addEventListener("pointerdown", function () {
+        canvas.focus({ preventScroll: true });
+      });
+
+      var loading = document.getElementById("unity-loading");
+
+      var progressFull = document.getElementById("unity-progress-full");
+
+      var loadingStatus = document.getElementById("unity-loading-status");
+
+      var warning = document.getElementById("unity-warning");
+
+      var fullscreenButton = document.getElementById("unity-fullscreen-button");
+
+      var rotateFullscreen = document.getElementById("rotate-fullscreen");
+
+      var errorScreen = document.getElementById("unity-error");
+
+      var errorMessage = document.getElementById("unity-error-message");
+
+      var unityInstance = null;
+
+      var loadingStarted = false;
+
+      // ==========================================
+      // UNITY WARNING SYSTEM
+      // ==========================================
+
+      function unityShowBanner(message, type) {
+
+        var div = document.createElement("div");
+
+        div.textContent = message;
+
+        if (type === "error") {
+
+          div.className = "error";
+
+        } else {
+
+          div.style.background = "#ffcc00";
+          div.style.color = "#100926";
+
+        }
+
+        warning.appendChild(div);
+
+        if (type !== "error") {
+
+          setTimeout(function () {
+
+            if (div.parentNode === warning) {
+              warning.removeChild(div);
+            }
+
+          }, 5000);
+
+        }
+
+      }
+
+      // ==========================================
+      // ERROR HANDLING
+      // ==========================================
+
+      function showError(message) {
+
+        loading.style.display = "none";
+
+        errorScreen.style.display = "flex";
+
+        errorMessage.textContent =
+          String(message || "An unknown error occurred.");
+
+        console.error("Soflo Unity Error:", message);
+
+      }
+
+      // ==========================================
+      // FULLSCREEN
+      // ==========================================
+
+      function enterFullscreen() {
+
+        if (unityInstance) {
+
+          unityInstance.SetFullscreen(1);
+
+          return;
+
+        }
+
+        var element = document.documentElement;
+
+        if (element.requestFullscreen) {
+
+          element.requestFullscreen().catch(function (error) {
+            console.warn("Fullscreen unavailable:", error);
+          });
+
+        }
+
+      }
+
+      fullscreenButton.addEventListener("click", function () {
+        enterFullscreen();
+      });
+
+      // ==========================================
+      // MOBILE ORIENTATION
+      // ==========================================
+
+      var ua = navigator.userAgent || "";
+
+      if (/iPhone|iPad|iPod/i.test(ua) ||
+          (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
+
+        document.documentElement.classList.add("ios");
+
+      }
+
+      var canLockOrientation =
+        !!(
+          document.documentElement.requestFullscreen &&
+          screen.orientation &&
+          screen.orientation.lock
+        );
+
+      if (canLockOrientation &&
+          document.documentElement.classList.contains("mobile")) {
+
+        rotateFullscreen.classList.add("available");
+
+        rotateFullscreen.addEventListener("click", function () {
+
+          document.documentElement.requestFullscreen({
+            navigationUI: "hide"
+          }).then(function () {
+
+            return screen.orientation.lock("landscape");
+
+          }).catch(function (error) {
+
+            console.warn("Orientation lock unavailable:", error);
+
+          });
+
+        });
+
+      }
+
+      // ==========================================
+      // LOAD UNITY
+      // ==========================================
+
+      function loadUnity() {
+
+        if (loadingStarted) return;
+
+        loadingStarted = true;
+
+        loading.style.display = "block";
+
+        errorScreen.style.display = "none";
+
+        progressFull.style.width = "0%";
+
+        loadingStatus.textContent = "Loading game...";
+
+        warning.innerHTML = "";
+
+        var script = document.createElement("script");
+
+        script.src = loaderUrl;
+
+        script.onload = function () {
+
+          if (typeof createUnityInstance !== "function") {
+
+            showError(
+              "Unity loader loaded, but createUnityInstance was not found."
+            );
+
+            return;
+
+          }
+
+          loadingStatus.textContent = "Starting Unity...";
+
+          createUnityInstance(
+            canvas,
+            config,
+
+            function (progress) {
+
+              var percentage = Math.round(progress * 100);
+
+              progressFull.style.width = percentage + "%";
+
+              loadingStatus.textContent =
+                "Loading game... " + percentage + "%";
+
+            }
+
+          ).then(function (instance) {
+
+            unityInstance = instance;
+
+            loading.style.display = "none";
+
+            canvas.focus();
+
+            console.log("Soflo Wheelie Life loaded successfully!");
+
+          }).catch(function (message) {
+
+            showError(message);
+
+          });
+
+        };
+
+        script.onerror = function () {
+
+          showError(
+            "Could not find " + loaderUrl +
+            ". Check that the Build folder and Web.loader.js exist."
+          );
+
+        };
+
+        document.body.appendChild(script);
+
+      }
+
+      // ==========================================
+      // RETRY
+      // ==========================================
+
+      document.getElementById("unity-retry").addEventListener(
+        "click",
+        function () {
+
+          window.location.reload();
+
+        }
+      );
+
+      // ==========================================
+      // START
+      // ==========================================
+
+      loadUnity();
+
+    })();
+  </script>
+
+</body>
+</html>
